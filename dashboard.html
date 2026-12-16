@@ -4,1165 +4,595 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashibodi — Nyumba za Mollel</title>
+<title>Dashboard - Nyumba za Mollel</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 
 <style>
-/* DASHBOARD STATISTICS */
-.stats-grid {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;
-  margin-bottom:20px;
+:root {
+  --green:#08794f;
+  --dark:#073b2b;
+  --light:#e7f7ed;
+  --page:#f3f7f4;
+  --text:#183629;
+  --muted:#718078;
+  --white:#fff;
 }
-.stat-card {
-  padding:19px;
-  background:white;
-  border:1px solid #e7eee9;
-  border-radius:12px;
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);font-family:Inter,Arial,sans-serif;color:var(--text)}
+button,input,select{font-family:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--dark);color:white;padding:25px 15px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;margin:0 8px 45px}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:#8ce8b5;color:var(--dark);display:grid;place-items:center;font-size:18px}
+.menu-title{font-size:10px;letter-spacing:1.5px;color:#a8cbb9;margin:0 12px 12px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:3px 0;border-radius:9px;color:#d7e9df;text-decoration:none;font-size:13px;font-weight:600}
+.nav-link i{font-size:19px}
+.nav-link:hover,.nav-link.active{background:#ffffff20;color:white}
+.nav-link.active{border-left:3px solid #55e3a0}
+.profile{margin-top:auto;border-top:1px solid #ffffff25;padding:20px 8px 0;display:flex;gap:10px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:#d8f8e7;color:var(--green);display:grid;place-items:center;font-weight:800}
+.profile strong{display:block;font-size:12px}
+.profile small{color:#b8d5c6;font-size:10px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px}
+.header{background:linear-gradient(110deg,#fff,#effaf3);padding:25px;border-radius:15px;border:1px solid #e0eee5;margin-bottom:24px}
+.header h1{margin:0 0 8px;font-size:25px;color:var(--dark)}
+.header p{margin:0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat{background:white;border:1px solid #e5eee8;border-radius:13px;padding:20px;box-shadow:0 5px 18px #153e2910}
+.stat-icon{height:43px;width:43px;border-radius:12px;background:var(--light);color:var(--green);display:grid;place-items:center;font-size:22px}
+.stat h2{font-size:28px;margin:15px 0 5px;color:var(--dark)}
+.stat p{font-size:11px;color:var(--muted);margin:0}
+.panel{background:white;border:1px solid #e4ede7;border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:0 5px 18px #153e2908}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.panel-head h2{font-size:17px;margin:0;color:var(--dark)}
+.btn{border:0;background:var(--green);color:white;border-radius:8px;padding:11px 15px;font-weight:700;font-size:12px;cursor:pointer}
+.btn:hover{background:#065f3d}
+.btn i{font-size:15px;margin-right:5px}
+.house-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.house-card{padding:19px;border:1px solid #e2ece5;border-radius:12px;background:#fbfefc}
+.house-icon{width:60px;height:60px;background:linear-gradient(135deg,#e3f8eb,#bcefd0);color:var(--green);border-radius:15px;display:grid;place-items:center;margin-bottom:15px}
+.house-icon i{font-size:34px}
+.house-card h3{font-size:15px;margin:0 0 7px}
+.house-card .location{font-size:12px;color:var(--muted)}
+.house-card .room-info{font-size:12px;margin:17px 0 9px}
+.house-card .room-info strong{font-size:23px;color:var(--green)}
+.progress{height:8px;background:#e8f0ea;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#159568;border-radius:20px}
+.house-card .available{font-size:11px;color:var(--muted);margin-top:9px}
+.delete{border:0;background:#fff0ef;color:#bd3939;padding:8px 10px;border-radius:7px;font-size:11px;cursor:pointer;margin-top:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{background:#edf7f1;color:#28543e;text-align:left;font-size:10px;padding:13px;text-transform:uppercase}
+td{padding:14px 13px;border-bottom:1px solid #edf2ee;font-size:12px}
+.badge{display:inline-block;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:700}
+.good{background:#e2f8eb;color:#08794b}
+.warning{background:#fff4d9;color:#986500}
+.danger{background:#ffebeb;color:#bd3535}
+.remind{background:#eaf8ef;color:#08794f;border:1px solid #c8ead6;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:700}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.empty i{display:block;font-size:35px;color:var(--green);margin-bottom:10px}
+.modal{display:none;position:fixed;inset:0;background:#09291dbb;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-content{background:white;border-radius:15px;padding:25px;width:100%;max-width:470px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:19px;margin:0;color:var(--dark)}
+.close{border:0;background:#edf3ef;border-radius:8px;font-size:22px;cursor:pointer;width:32px;height:32px}
+label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #dce9e0;border-radius:8px;outline:none;font-size:13px}
+input:focus,select:focus{border-color:var(--green)}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.cancel{background:#edf3ef;color:#465d50;border:0;padding:11px 15px;border-radius:8px;cursor:pointer}
+.preview{display:none;background:#effaf3;padding:16px;border-radius:9px;margin-top:15px;font-size:12px;line-height:1.8}
+.preview.show{display:block}
+@media(max-width:900px){
+ .sidebar{width:200px}.main{margin-left:200px;width:calc(100% - 200px);padding:20px}
+ .stats{grid-template-columns:repeat(2,1fr)}
 }
-.stat-icon {
-  width:36px;height:36px;
-  display:grid;place-items:center;
-  border-radius:10px;
-  background:#e8f5ee;
-  color:#147d5b;
-  font-size:19px;
-}
-.stat-card h2 {
-  margin:14px 0 4px;
-  font-size:25px;
-  font-family:Manrope,sans-serif;
-}
-.stat-card p {
-  margin:0;
-  color:#829188;
-  font-size:11px;
-}
-
-/* BUTTONS */
-.action-btn {
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  padding:10px 14px;
-  border:0;
-  border-radius:8px;
-  background:#147d5b;
-  color:white;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
-}
-.action-btn:hover {background:#0e6247;}
-
-.delete-btn {
-  border:0;
-  padding:6px 9px;
-  background:#fff0ef;
-  color:#c94f4f;
-  border-radius:6px;
-  cursor:pointer;
-  font-size:11px;
-}
-
-/* MODALS */
-.modal-overlay {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:1000;
-  padding:20px;
-  background:rgba(13,35,25,.55);
-  align-items:center;
-  justify-content:center;
-  overflow-y:auto;
-}
-.modal-overlay.show {display:flex;}
-
-.modal-box {
-  width:100%;
-  max-width:490px;
-  max-height:90vh;
-  overflow-y:auto;
-  padding:26px;
-  background:white;
-  border-radius:15px;
-  box-shadow:0 20px 60px rgba(0,0,0,.15);
-}
-.modal-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  margin-bottom:20px;
-}
-.modal-header h2 {
-  margin:0;
-  font-family:Manrope,sans-serif;
-  font-size:19px;
-}
-.modal-header p {
-  color:#829188;
-  font-size:11px;
-}
-.close-btn {
-  width:32px;height:32px;
-  border:0;
-  border-radius:8px;
-  font-size:22px;
-  cursor:pointer;
-  background:#f1f5f2;
-}
-.modal-box label {
-  display:block;
-  margin:14px 0 7px;
-  font-size:11px;
-  font-weight:700;
-  color:#34483e;
-}
-.modal-box input,
-.modal-box select,
-.modal-box textarea {
-  width:100%;
-  padding:12px;
-  border:1px solid #e2eae4;
-  border-radius:8px;
-  background:#fbfdfb;
-  font-family:Inter,sans-serif;
-  font-size:12px;
-  outline:none;
-}
-.modal-box input:focus,
-.modal-box select:focus,
-.modal-box textarea:focus {
-  border-color:#147d5b;
-}
-.modal-box textarea {min-height:70px;}
-.modal-actions {
-  display:flex;
-  justify-content:flex-end;
-  gap:10px;
-  margin-top:22px;
-}
-.cancel-btn,.save-btn {
-  padding:11px 15px;
-  border:0;
-  border-radius:8px;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
-}
-.cancel-btn {background:#f0f3f1;color:#53675b;}
-.save-btn {background:#147d5b;color:white;}
-
-/* SMS PREVIEW */
-.msg-preview {
-  display:none;
-  margin-top:15px;
-  padding:15px;
-  background:#f1f8f3;
-  border:1px solid #cfe8d9;
-  border-left:4px solid #147d5b;
-  border-radius:8px;
-  color:#53675b;
-  font-size:11px;
-  line-height:1.8;
-}
-.msg-preview.show {display:block;}
-
-.empty-state {
-  padding:35px 15px;
-  text-align:center;
-  color:#829188;
-  font-size:12px;
-}
-.empty-state i {
-  display:block;
-  font-size:30px;
-  color:#147d5b;
-  margin-bottom:10px;
-}
-.house-actions {
-  display:flex;
-  justify-content:flex-end;
-  margin-top:12px;
-}
-.table-scroll {overflow-x:auto;}
-
-@media(max-width:1000px) {
-  .stats-grid {grid-template-columns:repeat(2,1fr);}
-}
-@media(max-width:520px) {
-  .stats-grid {grid-template-columns:repeat(2,1fr);}
-  .stat-card {padding:13px;}
-  .stat-card h2 {font-size:21px;}
-  .modal-box {padding:19px;}
+@media(max-width:600px){
+ .sidebar{width:65px;padding:20px 8px}
+ .logo{margin:0 0 35px;justify-content:center}
+ .logo span,.menu-title,.nav-link span,.profile div:not(.avatar){display:none}
+ .nav-link{justify-content:center;padding:13px 5px}
+ .profile{justify-content:center;padding:15px 0}
+ .main{margin-left:65px;width:calc(100% - 65px);padding:12px}
+ .header{padding:17px}.header h1{font-size:20px}
+ .stats{gap:9px}.stat{padding:13px}.stat h2{font-size:23px}
+ .stat p{font-size:10px}.panel{padding:14px}
+ .panel-head{align-items:flex-start;flex-wrap:wrap}
 }
 </style>
 </head>
 
 <body>
+<div class="layout">
 
-<div class="app-shell">
-
-<!-- SIDEBAR -->
 <aside class="sidebar">
-
-  <div class="brand">
-    <div class="mark">NK</div>
-    Nyumba za Mollel
+  <div class="logo">
+    <div class="logo-mark">NK</div>
+    <span>Nyumba za Mollel</span>
   </div>
 
-  <div class="nav-group-label">MENU</div>
+  <div class="menu-title">MENYU</div>
+  <a href="#dashboard" class="nav-link active"><i class="ti ti-layout-dashboard"></i><span>Dashibodi</span></a>
+  <a href="#houses" class="nav-link"><i class="ti ti-home"></i><span>Nyumba</span></a>
+  <a href="#tenants" class="nav-link"><i class="ti ti-users"></i><span>Wapangaji</span></a>
+  <a href="#reminders" class="nav-link"><i class="ti ti-message"></i><span>Vikumbusho vya SMS</span></a>
 
-  <a class="nav-link active" href="#dashboard">
-    <i class="ti ti-layout-dashboard"></i> Dashibodi
-  </a>
-
-  <a class="nav-link" href="#houses">
-    <i class="ti ti-building-community"></i> Nyumba
-  </a>
-
-  <a class="nav-link" href="#tenants">
-    <i class="ti ti-users"></i> Wapangaji
-  </a>
-
-  <a class="nav-link" href="#reminders">
-    <i class="ti ti-message-2"></i> Vikumbusho vya SMS
-  </a>
-
-  <div class="nav-group-label">MFUMO</div>
-
-  <a class="nav-link" href="login.html">
-    <i class="ti ti-logout"></i> Toka
-  </a>
-
-  <div class="sidebar-foot">
-    <div class="user-chip">
-      <div class="avatar">OM</div>
-      <div>
-        <div class="name">Onesmo Mollel</div>
-        <div class="role">Mmiliki / Msimamizi</div>
-      </div>
-    </div>
+  <div class="profile">
+    <div class="avatar">OM</div>
+    <div><strong>Onesmo Mollel</strong><small>Msimamizi</small></div>
   </div>
-
 </aside>
 
-
-<!-- MAIN CONTENT -->
 <main class="main" id="dashboard">
 
-  <div class="topbar">
-    <div>
-      <h1>Habari, Onesmo</h1>
-      <div class="sub">
-        Simamia nyumba zako, wapangaji na malipo ya kodi kwa urahisi.
-      </div>
+  <header class="header">
+    <h1>Karibu Nyumba za Mollel</h1>
+    <p>Simamia nyumba, wapangaji na kodi zao kwa urahisi.</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-icon"><i class="ti ti-home"></i></div>
+      <h2 id="totalHouses">0</h2><p>Jumla ya Nyumba</p>
     </div>
-  </div>
-
-
-  <!-- STATISTICS -->
-  <div class="stats-grid">
-
-    <div class="stat-card">
-      <div class="stat-icon"><i class="ti ti-building-community"></i></div>
-      <h2 id="totalHouses">0</h2>
-      <p>Jumla ya Nyumba</p>
-    </div>
-
-    <div class="stat-card">
+    <div class="stat">
       <div class="stat-icon"><i class="ti ti-door"></i></div>
-      <h2 id="totalRooms">0</h2>
-      <p>Jumla ya Vyumba</p>
+      <h2 id="totalRooms">0</h2><p>Jumla ya Vyumba</p>
     </div>
-
-    <div class="stat-card">
+    <div class="stat">
       <div class="stat-icon"><i class="ti ti-users"></i></div>
-      <h2 id="totalTenants">0</h2>
-      <p>Wapangaji Waliosajiliwa</p>
+      <h2 id="totalTenants">0</h2><p>Wapangaji</p>
     </div>
-
-    <div class="stat-card">
+    <div class="stat">
       <div class="stat-icon"><i class="ti ti-door-enter"></i></div>
-      <h2 id="availableRooms">0</h2>
-      <p>Vyumba Vilivyo Wazi</p>
+      <h2 id="availableRooms">0</h2><p>Vyumba Vilivyo Wazi</p>
     </div>
+  </section>
 
-  </div>
-
-
-  <!-- HOUSES -->
   <section class="panel" id="houses">
-
     <div class="panel-head">
-      <h3>Nyumba Zangu</h3>
-
-      <button class="action-btn" onclick="openModal('houseModal')">
-        <i class="ti ti-plus"></i> Ongeza Nyumba
-      </button>
+      <h2>Nyumba Zangu</h2>
+      <button class="btn" onclick="openModal('houseModal')"><i class="ti ti-plus"></i> Ongeza Nyumba</button>
     </div>
-
     <div class="house-grid" id="houseGrid"></div>
-
   </section>
 
-
-  <!-- TENANTS -->
   <section class="panel" id="tenants">
-
     <div class="panel-head">
-      <h3>Wapangaji Waliosajiliwa</h3>
-
-      <button class="action-btn" onclick="openModal('tenantModal')">
-        <i class="ti ti-plus"></i> Sajili Mpangaji
-      </button>
+      <h2>Wapangaji</h2>
+      <button class="btn" onclick="openTenantModal()"><i class="ti ti-plus"></i> Sajili Mpangaji</button>
     </div>
-
-    <div class="table-scroll">
-      <table class="data-table">
-
-        <thead>
-          <tr>
-            <th>Mpangaji</th>
-            <th>Namba ya Simu</th>
-            <th>Nyumba / Chumba</th>
-            <th>Kodi (TZS)</th>
-            <th>Hali</th>
-            <th>Kitendo</th>
-          </tr>
-        </thead>
-
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Jina</th><th>Simu</th><th>Nyumba / Chumba</th>
+          <th>Kodi (TZS)</th><th>Tarehe ya Mwisho</th><th>Kitendo</th>
+        </tr></thead>
         <tbody id="tenantsBody"></tbody>
-
       </table>
     </div>
-
   </section>
 
-
-  <!-- REMINDERS -->
   <section class="panel" id="reminders">
-
-    <div class="panel-head">
-      <h3>Vikumbusho vya Kodi</h3>
-    </div>
-
-    <div class="table-scroll">
-      <table class="data-table">
-
-        <thead>
-          <tr>
-            <th>Mpangaji</th>
-            <th>Namba ya Simu</th>
-            <th>Kiasi</th>
-            <th>Tarehe ya Mwisho</th>
-            <th>Hali</th>
-            <th>Kitendo</th>
-          </tr>
-        </thead>
-
+    <div class="panel-head"><h2>Vikumbusho vya Kodi</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Mpangaji</th><th>Simu</th><th>Kodi</th>
+          <th>Tarehe ya Mwisho</th><th>Hali</th><th>Ujumbe</th>
+        </tr></thead>
         <tbody id="remindersBody"></tbody>
-
       </table>
     </div>
-
-    <div class="msg-preview" id="msgPreview"></div>
-
+    <div class="preview" id="messagePreview"></div>
   </section>
-
 </main>
 </div>
 
-
-<!-- ================= HOUSE MODAL ================= -->
-
-<div class="modal-overlay" id="houseModal">
-
-  <div class="modal-box">
-
-    <div class="modal-header">
-      <div>
-        <h2>Ongeza Nyumba</h2>
-        <p>Ingiza taarifa za nyumba mpya.</p>
-      </div>
-
-      <button class="close-btn" onclick="closeModal('houseModal')">&times;</button>
+<!-- FOMU YA KUONGEZA NYUMBA -->
+<div class="modal" id="houseModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2>Ongeza Nyumba</h2>
+      <button class="close" onclick="closeModal('houseModal')">&times;</button>
     </div>
-
     <form id="houseForm">
-
       <label>Jina la Nyumba</label>
-      <input type="text" id="houseName" placeholder="Mfano: Mbezi Villa" required>
+      <input id="houseName" placeholder="Mfano: Nyumba ya Mbezi" required>
 
       <label>Eneo la Nyumba</label>
-      <input type="text" id="houseLocation" placeholder="Mfano: Mbezi Beach, Dar es Salaam" required>
+      <input id="houseLocation" placeholder="Mfano: Mbezi, Dar es Salaam" required>
 
       <label>Idadi ya Vyumba</label>
-      <input type="number" id="houseRooms" min="1" placeholder="Mfano: 10" required>
+      <input id="houseRooms" type="number" min="1" placeholder="Mfano: 10" required>
 
-      <label>Maelezo ya Nyumba</label>
-      <textarea id="houseDescription" placeholder="Maelezo ya ziada..."></textarea>
-
-      <div class="modal-actions">
-        <button type="button" class="cancel-btn" onclick="closeModal('houseModal')">Ghairi</button>
-        <button type="submit" class="save-btn">Hifadhi Nyumba</button>
+      <div class="form-actions">
+        <button type="button" class="cancel" onclick="closeModal('houseModal')">Ghairi</button>
+        <button class="btn" type="submit">Hifadhi Nyumba</button>
       </div>
-
     </form>
-
   </div>
 </div>
 
-
-<!-- ================= TENANT MODAL ================= -->
-
-<div class="modal-overlay" id="tenantModal">
-
-  <div class="modal-box">
-
-    <div class="modal-header">
-      <div>
-        <h2>Sajili Mpangaji</h2>
-        <p>Ingiza taarifa za mpangaji mpya.</p>
-      </div>
-
-      <button class="close-btn" onclick="closeModal('tenantModal')">&times;</button>
+<!-- FOMU YA KUSAJILI MPANGAJI -->
+<div class="modal" id="tenantModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2>Sajili Mpangaji</h2>
+      <button class="close" onclick="closeModal('tenantModal')">&times;</button>
     </div>
-
     <form id="tenantForm">
-
       <label>Jina Kamili</label>
-      <input type="text" id="tenantName" placeholder="Jina la mpangaji" required>
+      <input id="tenantName" placeholder="Jina la mpangaji" required>
 
       <label>Namba ya Simu</label>
-      <input type="tel" id="tenantPhone" placeholder="+255 7XX XXX XXX" required>
+      <input id="tenantPhone" type="tel" placeholder="2557XXXXXXXX" required>
 
       <label>Chagua Nyumba</label>
-      <select id="tenantHouse" required>
-        <option value="">-- Chagua Nyumba --</option>
-      </select>
+      <select id="tenantHouse" required></select>
 
       <label>Namba ya Chumba</label>
-      <input type="number" id="tenantRoom" min="1" placeholder="Mfano: 3" required>
+      <input id="tenantRoom" type="number" min="1" required>
 
       <label>Kodi ya Miezi Mitatu (TZS)</label>
-      <input type="number" id="tenantRent" min="1" placeholder="Mfano: 400000" required>
+      <input id="tenantRent" type="number" min="1" placeholder="Mfano: 300000" required>
 
       <label>Tarehe ya Kuanza Kupanga</label>
-      <input type="date" id="tenantStart" required>
+      <input id="tenantStart" type="date" required>
 
-      <div class="modal-actions">
-        <button type="button" class="cancel-btn" onclick="closeModal('tenantModal')">Ghairi</button>
-        <button type="submit" class="save-btn">Sajili Mpangaji</button>
+      <div class="form-actions">
+        <button type="button" class="cancel" onclick="closeModal('tenantModal')">Ghairi</button>
+        <button class="btn" type="submit">Sajili Mpangaji</button>
       </div>
-
     </form>
-
   </div>
 </div>
 
-
-<!-- ================= JAVASCRIPT ================= -->
-
 <script>
-
-// ====================================
-// 1. DATA STORAGE
-// ====================================
-
+// DATA ZA MFUMO
 let houses = JSON.parse(localStorage.getItem("mollelHouses")) || [];
-
 let tenants = JSON.parse(localStorage.getItem("mollelTenants")) || [];
 
-function saveData() {
-  localStorage.setItem("mollelHouses", JSON.stringify(houses));
-  localStorage.setItem("mollelTenants", JSON.stringify(tenants));
+function saveData(){
+  localStorage.setItem("mollelHouses",JSON.stringify(houses));
+  localStorage.setItem("mollelTenants",JSON.stringify(tenants));
 }
 
-
-// ====================================
-// 2. OPEN AND CLOSE MODALS
-// ====================================
-
-function openModal(id) {
-
-  if (id === "tenantModal") {
-    updateHouseOptions();
-  }
-
+function openModal(id){
   document.getElementById(id).classList.add("show");
 }
 
-function closeModal(id) {
+function closeModal(id){
   document.getElementById(id).classList.remove("show");
 }
 
-document.querySelectorAll(".modal-overlay").forEach(modal => {
-
-  modal.addEventListener("click", function(e) {
-
-    if (e.target === modal) {
-      modal.classList.remove("show");
-    }
-
-  });
-
-});
-
-
-// ====================================
-// 3. ADD HOUSE
-// ====================================
-
-document.getElementById("houseForm").addEventListener("submit", function(e) {
-
-  e.preventDefault();
-
-  const house = {
-
-    id: Date.now(),
-
-    name: document.getElementById("houseName").value.trim(),
-
-    location: document.getElementById("houseLocation").value.trim(),
-
-    rooms: Number(document.getElementById("houseRooms").value),
-
-    description: document.getElementById("houseDescription").value.trim()
-
-  };
-
-  if (house.rooms < 1 || !house.name || !house.location) {
-    alert("Tafadhali jaza taarifa zote kwa usahihi.");
+function openTenantModal(){
+  updateHouseOptions();
+  if(houses.length===0){
+    alert("Tafadhali ongeza nyumba kwanza.");
     return;
   }
-
-  houses.push(house);
-
-  saveData();
-
-  renderAll();
-
-  this.reset();
-
-  closeModal("houseModal");
-
-  alert("Hongera! Nyumba imeongezwa kikamilifu.");
-
-});
-
-
-// ====================================
-// 4. UPDATE HOUSE DROPDOWN
-// ====================================
-
-function updateHouseOptions() {
-
-  const select = document.getElementById("tenantHouse");
-
-  select.innerHTML = '<option value="">-- Chagua Nyumba --</option>';
-
-  houses.forEach(house => {
-
-    const occupied = tenants.filter(t => t.houseId === house.id).length;
-
-    if (occupied < house.rooms) {
-
-      const option = document.createElement("option");
-
-      option.value = house.id;
-
-      option.textContent = house.name + " (" + (house.rooms - occupied) + " vyumba wazi)";
-
-      select.appendChild(option);
-
-    }
-
-  });
-
+  openModal("tenantModal");
 }
 
-
-// ====================================
-// 5. ADD TENANT
-// ====================================
-
-document.getElementById("tenantForm").addEventListener("submit", function(e) {
-
+// KUONGEZA NYUMBA
+document.getElementById("houseForm").addEventListener("submit",function(e){
   e.preventDefault();
 
-  const houseId = Number(document.getElementById("tenantHouse").value);
-
-  const room = Number(document.getElementById("tenantRoom").value);
-
-  const house = houses.find(h => h.id === houseId);
-
-  if (!house) {
-    alert("Tafadhali chagua nyumba.");
-    return;
-  }
-
-  if (room < 1 || room > house.rooms) {
-    alert("Namba ya chumba haipo kwenye nyumba hii.");
-    return;
-  }
-
-  const occupied = tenants.some(t =>
-    t.houseId === houseId && t.room === room
-  );
-
-  if (occupied) {
-    alert("Samahani! Chumba hiki tayari kina mpangaji.");
-    return;
-  }
-
-  const startDate = document.getElementById("tenantStart").value;
-
-  const endDate = addThreeMonths(startDate);
-
-  const tenant = {
-
-    id: Date.now(),
-
-    name: document.getElementById("tenantName").value.trim(),
-
-    phone: document.getElementById("tenantPhone").value.trim(),
-
-    houseId: houseId,
-
-    houseName: house.name,
-
-    room: room,
-
-    rent: Number(document.getElementById("tenantRent").value),
-
-    startDate: startDate,
-
-    endDate: endDate
-
+  const house={
+    id:Date.now(),
+    name:document.getElementById("houseName").value.trim(),
+    location:document.getElementById("houseLocation").value.trim(),
+    rooms:Number(document.getElementById("houseRooms").value)
   };
 
-  if (!tenant.name || !tenant.phone || tenant.rent <= 0) {
-    alert("Tafadhali hakikisha taarifa zimejazwa vizuri.");
+  houses.push(house);
+  saveData();
+  renderAll();
+  this.reset();
+  closeModal("houseModal");
+  alert("Nyumba imeongezwa kikamilifu.");
+});
+
+// KUJAZA ORODHA YA NYUMBA KWENYE FOMU
+function updateHouseOptions(){
+  const select=document.getElementById("tenantHouse");
+  select.innerHTML='<option value="">-- Chagua Nyumba --</option>';
+
+  houses.forEach(house=>{
+    const occupied=tenants.filter(t=>t.houseId===house.id).length;
+    if(occupied<house.rooms){
+      const option=document.createElement("option");
+      option.value=house.id;
+      option.textContent=house.name+" - Vyumba wazi: "+(house.rooms-occupied);
+      select.appendChild(option);
+    }
+  });
+}
+
+// KUONGEZA MIEZI MITATU
+function addThreeMonths(dateString){
+  const date=new Date(dateString+"T12:00:00");
+  const day=date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth()+3);
+  const lastDay=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+  date.setDate(Math.min(day,lastDay));
+
+  return date.getFullYear()+"-"+
+    String(date.getMonth()+1).padStart(2,"0")+"-"+
+    String(date.getDate()).padStart(2,"0");
+}
+
+// KUSAJILI MPANGAJI
+document.getElementById("tenantForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const houseId=Number(document.getElementById("tenantHouse").value);
+  const house=houses.find(h=>h.id===houseId);
+  const room=Number(document.getElementById("tenantRoom").value);
+  const start=document.getElementById("tenantStart").value;
+
+  if(!house){alert("Chagua nyumba.");return;}
+  if(room<1 || room>house.rooms){alert("Namba ya chumba si sahihi.");return;}
+
+  const occupied=tenants.some(t=>t.houseId===houseId && t.room===room);
+  if(occupied){alert("Chumba hiki tayari kina mpangaji.");return;}
+
+  const tenant={
+    id:Date.now(),
+    name:document.getElementById("tenantName").value.trim(),
+    phone:document.getElementById("tenantPhone").value.trim(),
+    houseId:houseId,
+    houseName:house.name,
+    room:room,
+    rent:Number(document.getElementById("tenantRent").value),
+    startDate:start,
+    endDate:addThreeMonths(start)
+  };
+
+  if(!tenant.name || !tenant.phone || tenant.rent<=0){
+    alert("Jaza taarifa zote kwa usahihi.");
     return;
   }
 
   tenants.push(tenant);
-
   saveData();
-
   renderAll();
-
   this.reset();
-
   closeModal("tenantModal");
-
-  alert("Mpangaji amesajiliwa kikamilifu!");
-
+  alert("Mpangaji amesajiliwa.");
 });
 
-
-// ====================================
-// 6. ADD THREE MONTHS TO DATE
-// ====================================
-
-function addThreeMonths(dateString) {
-
-  const date = new Date(dateString + "T12:00:00");
-
-  const originalDay = date.getDate();
-
-  date.setDate(1);
-
-  date.setMonth(date.getMonth() + 3);
-
-  const lastDay = new Date(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    0
-  ).getDate();
-
-  date.setDate(Math.min(originalDay, lastDay));
-
-  const year = date.getFullYear();
-
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-
-}
-
-
-// ====================================
-// 7. FORMAT DATE
-// ====================================
-
-function formatDate(dateString) {
-
-  return new Date(dateString + "T12:00:00").toLocaleDateString("sw-TZ", {
-    day:"2-digit",
-    month:"short",
-    year:"numeric"
+// MUUNDO WA TAREHE
+function formatDate(date){
+  return new Date(date+"T12:00:00").toLocaleDateString("sw-TZ",{
+    day:"2-digit",month:"short",year:"numeric"
   });
-
 }
 
-
-// ====================================
-// 8. CURRENCY FORMAT
-// ====================================
-
-function formatMoney(amount) {
-
-  return "TZS " + Number(amount).toLocaleString("en-US");
-
+// MUUNDO WA FEDHA
+function money(amount){
+  return "TZS "+Number(amount).toLocaleString("en-US");
 }
 
+// KUONYESHA NYUMBA PAMOJA NA ICON YAKE
+function renderHouses(){
+  const grid=document.getElementById("houseGrid");
+  grid.innerHTML="";
 
-// ====================================
-// 9. RENDER HOUSES
-// ====================================
-
-function renderHouses() {
-
-  const grid = document.getElementById("houseGrid");
-
-  grid.innerHTML = "";
-
-  if (houses.length === 0) {
-
-    grid.innerHTML = `
-      <div class="empty-state" style="grid-column:1/-1">
-        <i class="ti ti-building-community"></i>
-        Bado hujaongeza nyumba.
-        <br>Bonyeza "Ongeza Nyumba" kuanza.
-      </div>
-    `;
-
+  if(houses.length===0){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="ti ti-home"></i>Bado hujaongeza nyumba.</div>';
     return;
-
   }
 
-  houses.forEach(house => {
+  houses.forEach(house=>{
+    const occupied=tenants.filter(t=>t.houseId===house.id).length;
+    const available=house.rooms-occupied;
+    const percent=(occupied/house.rooms)*100;
 
-    const occupied = tenants.filter(t => t.houseId === house.id).length;
+    const card=document.createElement("div");
+    card.className="house-card";
 
-    const available = house.rooms - occupied;
+    const icon=document.createElement("div");
+    icon.className="house-icon";
+    icon.innerHTML='<i class="ti ti-home-2"></i>';
 
-    const percentage = (occupied / house.rooms) * 100;
+    const title=document.createElement("h3");
+    title.textContent=house.name;
 
-    const card = document.createElement("div");
+    const location=document.createElement("div");
+    location.className="location";
+    location.textContent=house.location;
 
-    card.className = "house-card";
+    const info=document.createElement("div");
+    info.className="room-info";
+    info.innerHTML="<strong>"+house.rooms+"</strong> jumla ya vyumba";
 
-    const name = document.createElement("div");
-    name.className = "house-name";
-    name.textContent = house.name;
+    const progress=document.createElement("div");
+    progress.className="progress";
+    const fill=document.createElement("div");
+    fill.style.width=percent+"%";
+    progress.appendChild(fill);
 
-    const location = document.createElement("div");
-    location.className = "house-location";
-    location.textContent = house.location;
+    const availableText=document.createElement("div");
+    availableText.className="available";
+    availableText.textContent=occupied+" vimepangwa; "+available+" vipo wazi";
 
-    const count = document.createElement("div");
-    count.className = "room-count";
+    const deleteButton=document.createElement("button");
+    deleteButton.className="delete";
+    deleteButton.textContent="Futa Nyumba";
+    deleteButton.onclick=()=>deleteHouse(house.id);
 
-    const number = document.createElement("span");
-    number.className = "num";
-    number.textContent = house.rooms;
-
-    const label = document.createElement("span");
-    label.className = "lbl";
-    label.textContent = `vyumba, ${occupied} vimepangwa`;
-
-    count.append(number, label);
-
-    const bar = document.createElement("div");
-    bar.className = "occupancy-bar";
-
-    const fill = document.createElement("div");
-    fill.className = "fill";
-    fill.style.width = percentage + "%";
-
-    bar.appendChild(fill);
-
-    const note = document.createElement("div");
-    note.className = "occ-note";
-    note.textContent = available + " vipo wazi";
-
-    const actions = document.createElement("div");
-    actions.className = "house-actions";
-
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-btn";
-    deleteButton.textContent = "Futa Nyumba";
-
-    deleteButton.onclick = () => deleteHouse(house.id);
-
-    actions.appendChild(deleteButton);
-
-    card.append(name, location, count, bar, note, actions);
-
+    card.append(icon,title,location,info,progress,availableText,deleteButton);
     grid.appendChild(card);
-
   });
-
 }
 
+// KUONYESHA WAPANGAJI
+function renderTenants(){
+  const body=document.getElementById("tenantsBody");
+  body.innerHTML="";
 
-// ====================================
-// 10. RENDER TENANTS
-// ====================================
-
-function renderTenants() {
-
-  const tbody = document.getElementById("tenantsBody");
-
-  tbody.innerHTML = "";
-
-  if (tenants.length === 0) {
-
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="6">
-          <div class="empty-state">
-            Bado hakuna wapangaji waliosajiliwa.
-          </div>
-        </td>
-      </tr>
-    `;
-
+  if(tenants.length===0){
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna wapangaji waliosajiliwa.</td></tr>';
     return;
-
   }
 
-  tenants.forEach(tenant => {
+  tenants.forEach(t=>{
+    const row=document.createElement("tr");
 
-    const tr = document.createElement("tr");
+    [t.name,t.phone,t.houseName+" - Chumba "+t.room,money(t.rent),formatDate(t.endDate)].forEach(value=>{
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      row.appendChild(cell);
+    });
 
-    const nameCell = document.createElement("td");
+    const action=document.createElement("td");
+    const button=document.createElement("button");
+    button.className="delete";
+    button.textContent="Futa";
+    button.onclick=()=>deleteTenant(t.id);
+    action.appendChild(button);
+    row.appendChild(action);
 
-    const container = document.createElement("div");
-    container.className = "tenant-cell";
-
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-
-    avatar.textContent = tenant.name.split(" ")
-      .map(part => part[0])
-      .slice(0,2)
-      .join("")
-      .toUpperCase();
-
-    const name = document.createElement("div");
-    name.className = "name";
-    name.textContent = tenant.name;
-
-    container.append(avatar,name);
-    nameCell.appendChild(container);
-
-    const phoneCell = document.createElement("td");
-    phoneCell.textContent = tenant.phone;
-
-    const roomCell = document.createElement("td");
-    roomCell.textContent = tenant.houseName + " — Chumba " + tenant.room;
-
-    const rentCell = document.createElement("td");
-    rentCell.textContent = formatMoney(tenant.rent);
-
-    const statusCell = document.createElement("td");
-
-    const status = document.createElement("span");
-    status.className = "badge paid";
-    status.textContent = "Hai";
-
-    statusCell.appendChild(status);
-
-    const actionCell = document.createElement("td");
-
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-btn";
-    deleteButton.textContent = "Futa";
-
-    deleteButton.onclick = () => deleteTenant(tenant.id);
-
-    actionCell.appendChild(deleteButton);
-
-    tr.append(
-      nameCell,
-      phoneCell,
-      roomCell,
-      rentCell,
-      statusCell,
-      actionCell
-    );
-
-    tbody.appendChild(tr);
-
+    body.appendChild(row);
   });
-
 }
 
+// VIKUMBUSHO VYA KODI
+function renderReminders(){
+  const body=document.getElementById("remindersBody");
+  body.innerHTML="";
 
-// ====================================
-// 11. RENDER REMINDERS
-// ====================================
+  if(tenants.length===0){
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna vikumbusho kwa sasa.</td></tr>';
+    return;
+  }
 
-function renderReminders() {
-
-  const tbody = document.getElementById("remindersBody");
-
-  tbody.innerHTML = "";
-
-  const today = new Date();
-
+  const today=new Date();
   today.setHours(0,0,0,0);
 
-  if (tenants.length === 0) {
+  tenants.forEach(t=>{
+    const due=new Date(t.endDate+"T12:00:00");
+    const days=Math.ceil((due-today)/(1000*60*60*24));
 
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="6">
-          <div class="empty-state">
-            Hakuna vikumbusho kwa sasa.
-          </div>
-        </td>
-      </tr>
-    `;
+    let status="Bado muda upo";
+    let style="good";
 
-    return;
+    if(days<0){status="Imeisha";style="danger";}
+    else if(days<=7){status="Inakaribia";style="warning";}
 
-  }
+    const row=document.createElement("tr");
 
-  tenants.forEach(tenant => {
-
-    const dueDate = new Date(tenant.endDate + "T12:00:00");
-
-    const daysLeft = Math.ceil(
-      (dueDate - today) / (1000 * 60 * 60 * 24)
-    );
-
-    let statusText = "Bado muda upo";
-    let statusClass = "paid";
-
-    if (daysLeft < 0) {
-      statusText = "Imechelewa";
-      statusClass = "overdue";
-    } else if (daysLeft <= 7) {
-      statusText = "Inakaribia";
-      statusClass = "due";
-    }
-
-    const tr = document.createElement("tr");
-
-    tr.dataset.name = tenant.name;
-
-    const values = [
-      tenant.name,
-      tenant.phone,
-      formatMoney(tenant.rent),
-      formatDate(tenant.endDate)
-    ];
-
-    values.forEach(value => {
-
-      const td = document.createElement("td");
-      td.textContent = value;
-
-      tr.appendChild(td);
-
+    [t.name,t.phone,money(t.rent),formatDate(t.endDate)].forEach(value=>{
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      row.appendChild(cell);
     });
 
-    const statusCell = document.createElement("td");
-
-    const badge = document.createElement("span");
-    badge.className = "badge " + statusClass;
-    badge.textContent = statusText;
-
+    const statusCell=document.createElement("td");
+    const badge=document.createElement("span");
+    badge.className="badge "+style;
+    badge.textContent=status;
     statusCell.appendChild(badge);
+    row.appendChild(statusCell);
 
-    tr.appendChild(statusCell);
+    const action=document.createElement("td");
+    const button=document.createElement("button");
+    button.className="remind";
+    button.textContent="Tuma Ujumbe";
+    button.onclick=()=>sendReminder(t);
+    action.appendChild(button);
+    row.appendChild(action);
 
-    const actionCell = document.createElement("td");
-
-    const button = document.createElement("button");
-
-    button.className = "btn-remind";
-
-    button.innerHTML = '<i class="ti ti-message-2"></i> Tuma Ukumbusho';
-
-    button.onclick = () => sendReminder(tenant);
-
-    actionCell.appendChild(button);
-
-    tr.appendChild(actionCell);
-
-    tbody.appendChild(tr);
-
+    body.appendChild(row);
   });
-
 }
 
+// UJUMBE WA KUMKUMBUSHA MPANGAJI
+function sendReminder(t){
+  const message="Habari "+t.name+
+    ", tunakukumbusha kuwa muda wa kodi yako ya nyumba "+t.houseName+
+    ", chumba "+t.room+" umefikia mwisho. Tafadhali lipa kodi ya "+
+    money(t.rent)+". Tarehe ya mwisho: "+formatDate(t.endDate)+
+    ". Asante - Nyumba za Mollel.";
 
-// ====================================
-// 12. SEND SMS REMINDER PREVIEW
-// ====================================
+  const preview=document.getElementById("messagePreview");
+  preview.innerHTML="";
 
-function sendReminder(tenant) {
+  const heading=document.createElement("strong");
+  heading.textContent="Ujumbe kwa "+t.name;
 
-  const message =
-    `Mpendwa ${tenant.name}, kodi yako ya ${tenant.houseName}, Chumba ${tenant.room}, imeisha unakumbushwa kulipa kodi yakomb. Tafadhali lipa kiasi cha ${formatMoney(tenant.rent)}. Tarehe ya mwisho ni ${formatDate(tenant.endDate)}. Umekumbushwa na Onesmo Mollel.`;
+  const paragraph=document.createElement("p");
+  paragraph.textContent=message;
 
-  const preview = document.getElementById("msgPreview");
+  const link=document.createElement("a");
+  let phone=t.phone.replace(/\D/g,"");
+  if(phone.startsWith("0")) phone="255"+phone.substring(1);
+  link.href="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+  link.target="_blank";
+  link.rel="noopener";
+  link.textContent="Fungua WhatsApp kutuma";
 
-  preview.textContent = "";
-
-  const heading = document.createElement("strong");
-  heading.textContent = "Ujumbe wa kumkumbusha " + tenant.name;
-
-  const content = document.createElement("p");
-  content.textContent = message;
-
-  preview.append(heading, content);
-
-  const whatsapp = document.createElement("a");
-
-  const phone = tenant.phone.replace(/\D/g, "");
-
-  whatsapp.href =
-    "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
-
-  whatsapp.target = "_blank";
-  whatsapp.rel = "noopener";
-  whatsapp.textContent = "Fungua WhatsApp kutuma ujumbe";
-
-  whatsapp.style.color = "#147d5b";
-  whatsapp.style.fontWeight = "700";
-
-  preview.appendChild(whatsapp);
-
+  preview.append(heading,paragraph,link);
   preview.classList.add("show");
-
 }
 
-
-// ====================================
-// 13. DELETE HOUSE
-// ====================================
-
-function deleteHouse(id) {
-
-  const hasTenants = tenants.some(t => t.houseId === id);
-
-  if (hasTenants) {
-    alert("Huwezi kufuta nyumba yenye wapangaji. Ondoa au hamisha wapangaji kwanza.");
+// KUFUTA NYUMBA
+function deleteHouse(id){
+  if(tenants.some(t=>t.houseId===id)){
+    alert("Nyumba hii ina mpangaji. Mtoe mpangaji kwanza.");
     return;
   }
 
-  if (!confirm("Una uhakika unataka kufuta nyumba hii?")) return;
+  if(!confirm("Una uhakika unataka kufuta nyumba?"))return;
 
-  houses = houses.filter(h => h.id !== id);
-
+  houses=houses.filter(h=>h.id!==id);
   saveData();
-
   renderAll();
-
 }
 
+// KUFUTA MPANGAJI
+function deleteTenant(id){
+  if(!confirm("Una uhakika unataka kufuta mpangaji?"))return;
 
-// ====================================
-// 14. DELETE TENANT
-// ====================================
-
-function deleteTenant(id) {
-
-  if (!confirm("Una uhakika unataka kumfuta mpangaji huyu?")) return;
-
-  tenants = tenants.filter(t => t.id !== id);
-
+  tenants=tenants.filter(t=>t.id!==id);
   saveData();
-
   renderAll();
-
 }
 
+// TAKWIMU ZA DASHBOARD
+function updateStats(){
+  const rooms=houses.reduce((sum,h)=>sum+h.rooms,0);
 
-// ====================================
-// 15. UPDATE DASHBOARD STATISTICS
-// ====================================
-
-function updateStatistics() {
-
-  const totalRooms = houses.reduce(
-    (sum, house) => sum + house.rooms, 0
-  );
-
-  const occupiedRooms = tenants.length;
-
-  const available = totalRooms - occupiedRooms;
-
-  document.getElementById("totalHouses").textContent = houses.length;
-
-  document.getElementById("totalRooms").textContent = totalRooms;
-
-  document.getElementById("totalTenants").textContent = tenants.length;
-
-  document.getElementById("availableRooms").textContent = available;
-
+  document.getElementById("totalHouses").textContent=houses.length;
+  document.getElementById("totalRooms").textContent=rooms;
+  document.getElementById("totalTenants").textContent=tenants.length;
+  document.getElementById("availableRooms").textContent=rooms-tenants.length;
 }
 
-
-// ====================================
-// 16. RENDER EVERYTHING
-// ====================================
-
-function renderAll() {
-
+// KUONYESHA TAARIFA ZOTE
+function renderAll(){
   renderHouses();
-
   renderTenants();
-
   renderReminders();
-
-  updateStatistics();
-
+  updateStats();
 }
 
-
-// ====================================
-// 17. NAVIGATION ACTIVE STATE
-// ====================================
-
-document.querySelectorAll(".nav-link[href^='#']").forEach(link => {
-
-  link.addEventListener("click", function() {
-
-    document.querySelectorAll(".nav-link").forEach(item => {
-      item.classList.remove("active");
-    });
-
+// MENU
+document.querySelectorAll(".nav-link").forEach(link=>{
+  link.addEventListener("click",function(){
+    document.querySelectorAll(".nav-link").forEach(item=>item.classList.remove("active"));
     this.classList.add("active");
-
   });
-
 });
 
-
-// ====================================
-// 18. START SYSTEM
-// ====================================
-
+// KUANZA MFUMO
 renderAll();
-
 </script>
-
 </body>
 </html>
