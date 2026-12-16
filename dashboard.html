@@ -230,6 +230,12 @@ input:focus,select:focus{border-color:var(--green)}
       <label>Namba ya Simu</label>
       <input id="tenantPhone" type="tel" placeholder="2557XXXXXXXX" required>
 
+      <label>Jina la Mwenye Nyumba</label>
+      <input id="landlordName" placeholder="Jina la mwenye nyumba" required>
+
+      <label>Namba ya Simu ya Mwenye Nyumba</label>
+      <input id="landlordPhone" type="tel" placeholder="2557XXXXXXXX" required>
+
       <label>Chagua Nyumba</label>
       <select id="tenantHouse" required></select>
 
@@ -238,6 +244,9 @@ input:focus,select:focus{border-color:var(--green)}
 
       <label>Kodi ya Miezi Mitatu (TZS)</label>
       <input id="tenantRent" type="number" min="1" placeholder="Mfano: 300000" required>
+
+      <label>Malipo hufanyika kila baada ya miezi</label>
+      <input id="paymentPeriodMonths" type="number" min="1" max="12" value="3" required>
 
       <label>Tarehe ya Kuanza Kupanga</label>
       <input id="tenantStart" type="date" required>
@@ -251,13 +260,36 @@ input:focus,select:focus{border-color:var(--green)}
 </div>
 
 <script>
-// DATA ZA MFUMO
+// Nyumba zinabaki kwenye kivinjari; wapangaji wanahifadhiwa na backend.
+// Override this value with the deployed backend URL before publishing the dashboard.
+const API_BASE = (window.KODI_API_BASE || "http://localhost:8080") + "/api";
 let houses = JSON.parse(localStorage.getItem("mollelHouses")) || [];
-let tenants = JSON.parse(localStorage.getItem("mollelTenants")) || [];
+let tenants = [];
+
+function toTenantView(t){
+  return {...t, houseId: t.houseId || null, endDate: t.nextPaymentDate || t.endDate};
+}
+
+async function apiRequest(path, options={}){
+  const response=await fetch(API_BASE+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+  if(!response.ok){
+    const body=await response.text();
+    throw new Error(body || `HTTP ${response.status}`);
+  }
+  return response.status===204 ? null : response.json();
+}
+
+async function loadTenants(){
+  try {
+    tenants=(await apiRequest("/tenants")).map(toTenantView);
+    renderAll();
+  } catch(error) {
+    document.getElementById("remindersBody").innerHTML='<tr><td colspan="6" class="empty">Backend haipatikani. Washa Spring Boot kwenye port 8080 kisha refresh ukurasa.</td></tr>';
+  }
+}
 
 function saveData(){
   localStorage.setItem("mollelHouses",JSON.stringify(houses));
-  localStorage.setItem("mollelTenants",JSON.stringify(tenants));
 }
 
 function openModal(id){
@@ -327,7 +359,7 @@ function addThreeMonths(dateString){
 }
 
 // KUSAJILI MPANGAJI
-document.getElementById("tenantForm").addEventListener("submit",function(e){
+document.getElementById("tenantForm").addEventListener("submit",async function(e){
   e.preventDefault();
 
   const houseId=Number(document.getElementById("tenantHouse").value);
@@ -342,28 +374,31 @@ document.getElementById("tenantForm").addEventListener("submit",function(e){
   if(occupied){alert("Chumba hiki tayari kina mpangaji.");return;}
 
   const tenant={
-    id:Date.now(),
     name:document.getElementById("tenantName").value.trim(),
     phone:document.getElementById("tenantPhone").value.trim(),
-    houseId:houseId,
+    landlordName:document.getElementById("landlordName").value.trim(),
+    landlordPhone:document.getElementById("landlordPhone").value.trim(),
     houseName:house.name,
     room:room,
     rent:Number(document.getElementById("tenantRent").value),
-    startDate:start,
-    endDate:addThreeMonths(start)
+    paymentPeriodMonths:Number(document.getElementById("paymentPeriodMonths").value),
+    nextPaymentDate:addThreeMonths(start)
   };
 
   if(!tenant.name || !tenant.phone || tenant.rent<=0){
     alert("Jaza taarifa zote kwa usahihi.");
     return;
   }
-
-  tenants.push(tenant);
-  saveData();
-  renderAll();
-  this.reset();
-  closeModal("tenantModal");
-  alert("Mpangaji amesajiliwa.");
+  try {
+    const saved=await apiRequest("/tenants",{method:"POST",body:JSON.stringify(tenant)});
+    tenants.push(toTenantView(saved));
+    renderAll();
+    this.reset();
+    closeModal("tenantModal");
+    alert("Mpangaji amesajiliwa kwenye mfumo.");
+  } catch(error) {
+    alert("Imeshindikana kuhifadhi mpangaji. Hakikisha backend inaendelea na ujaribu tena.");
+  }
 });
 
 // MUUNDO WA TAREHE
@@ -451,6 +486,11 @@ function renderTenants(){
     });
 
     const action=document.createElement("td");
+    const paidButton=document.createElement("button");
+    paidButton.className="remind";
+    paidButton.textContent="Rekodi malipo";
+    paidButton.onclick=()=>markPaymentReceived(t);
+    action.appendChild(paidButton);
     const button=document.createElement("button");
     button.className="delete";
     button.textContent="Futa";
@@ -501,10 +541,9 @@ function renderReminders(){
     row.appendChild(statusCell);
 
     const action=document.createElement("td");
-    const button=document.createElement("button");
-    button.className="remind";
-    button.textContent="Tuma Ujumbe";
-    button.onclick=()=>sendReminder(t);
+    const button=document.createElement("span");
+    button.className="badge good";
+    button.textContent="SMS za moja kwa moja";
     action.appendChild(button);
     row.appendChild(action);
 
@@ -529,13 +568,8 @@ function sendReminder(t){
   const paragraph=document.createElement("p");
   paragraph.textContent=message;
 
-  const link=document.createElement("a");
-  let phone=t.phone.replace(/\D/g,"");
-  if(phone.startsWith("0")) phone="255"+phone.substring(1);
-  link.href="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
-  link.target="_blank";
-  link.rel="noopener";
-  link.textContent="Fungua WhatsApp kutuma";
+  const link=document.createElement("span");
+  link.textContent="SMS hutumwa kiotomatiki siku 2 kabla ya tarehe ya malipo.";
 
   preview.append(heading,paragraph,link);
   preview.classList.add("show");
@@ -556,12 +590,23 @@ function deleteHouse(id){
 }
 
 // KUFUTA MPANGAJI
-function deleteTenant(id){
+async function deleteTenant(id){
   if(!confirm("Una uhakika unataka kufuta mpangaji?"))return;
 
-  tenants=tenants.filter(t=>t.id!==id);
-  saveData();
-  renderAll();
+  try {
+    await apiRequest("/tenants/"+id,{method:"DELETE"});
+    tenants=tenants.filter(t=>t.id!==id);
+    renderAll();
+  } catch(error) { alert("Imeshindikana kumfuta mpangaji kutoka backend."); }
+}
+
+async function markPaymentReceived(tenant){
+  try {
+    const updated=await apiRequest("/tenants/"+tenant.id+"/payment-received",{method:"POST"});
+    tenants=tenants.map(t=>t.id===tenant.id?toTenantView(updated):t);
+    renderAll();
+    alert("Malipo yamewekwa. Tarehe inayofuata: "+formatDate(updated.nextPaymentDate));
+  } catch(error) { alert("Imeshindikana kusasisha tarehe ya malipo."); }
 }
 
 // TAKWIMU ZA DASHBOARD
@@ -592,6 +637,7 @@ document.querySelectorAll(".nav-link").forEach(link=>{
 
 // KUANZA MFUMO
 renderAll();
+loadTenants();
 </script>
 </body>
 </html>
