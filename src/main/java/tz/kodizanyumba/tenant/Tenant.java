@@ -24,6 +24,12 @@ public class Tenant {
         this.name=name; this.phone=phone; this.landlordName=landlordName; this.landlordPhone=landlordPhone;
         this.houseName=houseName; this.room=room; this.rent=rent; this.paymentPeriodMonths=paymentPeriodMonths; this.nextPaymentDate=nextPaymentDate;
     }
+    public void updateDetails(String name, String phone, String landlordName, String landlordPhone,
+                              Long houseId, String houseName, int room, long rent, int paymentPeriodMonths) {
+        this.name=name; this.phone=phone; this.landlordName=landlordName; this.landlordPhone=landlordPhone;
+        this.houseId=houseId; this.houseName=houseName; this.room=room; this.rent=rent;
+        this.paymentPeriodMonths=paymentPeriodMonths;
+    }
     public void setHouseName(String name){this.houseName=name;}
     public Long getHouseId(){return houseId;}
     public void setHouseId(Long houseId){this.houseId=houseId;}

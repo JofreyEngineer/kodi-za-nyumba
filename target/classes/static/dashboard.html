@@ -38,11 +38,13 @@ button,input,select{font-family:inherit}
 .header{background:linear-gradient(110deg,#fff,#effaf3);padding:25px;border-radius:15px;border:1px solid #e0eee5;margin-bottom:24px}
 .header h1{margin:0 0 8px;font-size:25px;color:var(--dark)}
 .header p{margin:0;color:var(--muted);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
 .stat{background:white;border:1px solid #e5eee8;border-radius:13px;padding:20px;box-shadow:0 5px 18px #153e2910}
 .stat-icon{height:43px;width:43px;border-radius:12px;background:var(--light);color:var(--green);display:grid;place-items:center;font-size:22px}
 .stat h2{font-size:28px;margin:15px 0 5px;color:var(--dark)}
 .stat p{font-size:11px;color:var(--muted);margin:0}
+.stat h2{overflow-wrap:anywhere}
+.summary-note{font-size:12px;color:var(--muted);margin:-10px 0 22px}
 .panel{background:white;border:1px solid #e4ede7;border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:0 5px 18px #153e2908}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
 .panel-head h2{font-size:17px;margin:0;color:var(--dark)}
@@ -150,7 +152,16 @@ input:focus,select:focus{border-color:var(--green)}
       <div class="stat-icon"><i class="ti ti-door-enter"></i></div>
       <h2 id="availableRooms">0</h2><p>Vyumba Vilivyo Wazi</p>
     </div>
+    <div class="stat">
+      <div class="stat-icon"><i class="ti ti-cash"></i></div>
+      <h2 id="monthlyIncome">—</h2><p id="incomeLabel">Mapato ya Mwezi</p>
+    </div>
+    <div class="stat">
+      <div class="stat-icon"><i class="ti ti-clock"></i></div>
+      <h2 id="overdueAmount">—</h2><p id="overdueLabel">Kodi Zilizochelewa</p>
+    </div>
   </section>
+  <p class="summary-note" id="summaryNote" aria-live="polite"></p>
 
   <section class="panel" id="houses">
     <div class="panel-head">
@@ -312,6 +323,7 @@ const API_BASE = (window.KODI_API_BASE || window.location.origin).replace(/\/$/,
 let houses = [];
 let tenants = [];
 let payments = [];
+let summary = null;
 let linkingTenant = null;
 let payingTenant = null;
 
@@ -331,14 +343,18 @@ async function apiRequest(path, options={}){
 
 async function loadData(){
   try {
-    const [houseData, tenantData, paymentData]=await Promise.all([
-      apiRequest("/houses"), apiRequest("/tenants"), apiRequest("/payments")
+    const [houseData, tenantData, paymentData, summaryData]=await Promise.all([
+      apiRequest("/houses"), apiRequest("/tenants"), apiRequest("/payments"), apiRequest("/dashboard/summary")
     ]);
     houses=houseData;
     tenants=tenantData.map(toTenantView);
     payments=paymentData;
+    summary=summaryData;
     renderAll();
   } catch(error) {
+    summary=null;
+    updateStats();
+    document.getElementById("summaryNote").textContent="Takwimu hazikupatikana. Hakikisha backend mpya imewashwa.";
     document.getElementById("houseGrid").textContent="Imeshindikana kupata taarifa kutoka backend. Hakikisha Spring Boot imewashwa.";
     document.getElementById("remindersBody").innerHTML='<tr><td colspan="6" class="empty">Backend haipatikani.</td></tr>';
     document.getElementById("paymentsBody").innerHTML='<tr><td colspan="6" class="empty">Historia haipatikani.</td></tr>';
@@ -509,7 +525,7 @@ document.getElementById("tenantForm").addEventListener("submit",async function(e
   try {
     const saved=await apiRequest("/tenants",{method:"POST",body:JSON.stringify(tenant)});
     tenants.push(toTenantView(saved));
-    renderAll();
+    await loadData();
     this.reset();
     closeModal("tenantModal");
     alert("Mpangaji amesajiliwa kwenye mfumo.");
@@ -717,7 +733,7 @@ async function deleteTenant(id){
   try {
     await apiRequest("/tenants/"+id,{method:"DELETE"});
     tenants=tenants.filter(t=>t.id!==id);
-    renderAll();
+    await loadData();
   } catch(error) { alert("Imeshindikana kumfuta mpangaji kutoka backend."); }
 }
 
@@ -813,12 +829,28 @@ function renderPayments(){
 
 // TAKWIMU ZA DASHBOARD
 function updateStats(){
-  const rooms=houses.reduce((sum,h)=>sum+h.rooms,0);
-
-  document.getElementById("totalHouses").textContent=houses.length;
-  document.getElementById("totalRooms").textContent=rooms;
-  document.getElementById("totalTenants").textContent=tenants.length;
-  document.getElementById("availableRooms").textContent=rooms-tenants.filter(t=>t.houseId!=null).length;
+  const fields=["totalHouses","totalRooms","totalTenants","availableRooms"];
+  fields.forEach(field=>{
+    document.getElementById(field).textContent=summary ? summary[field] : "—";
+  });
+  document.getElementById("monthlyIncome").textContent=summary ? money(summary.monthlyIncome) : "—";
+  document.getElementById("overdueAmount").textContent=summary ? money(summary.overdueAmount) : "—";
+  const label=document.getElementById("incomeLabel");
+  const overdueLabel=document.getElementById("overdueLabel");
+  const note=document.getElementById("summaryNote");
+  if(!summary){
+    label.textContent="Mapato ya Mwezi";
+    overdueLabel.textContent="Kodi Zilizochelewa";
+    note.textContent="";
+    return;
+  }
+  const month=new Date(summary.month+"-01T12:00:00").toLocaleDateString("sw-TZ",{month:"long",year:"numeric"});
+  label.textContent="Mapato ya "+month;
+  overdueLabel.textContent="Kodi Zilizochelewa · "+summary.overdueCount+" rekodi";
+  note.textContent="Mapato yanatokana na malipo yaliyorekodiwa mwezi huu. Kodi zilizochelewa zinahesabiwa kwa tarehe ya malipo iliyopita.";
+  if(summary.unlinkedTenants){
+    note.textContent+=" Wapangaji "+summary.unlinkedTenants+" hawajahusishwa na chumba halali; wakamilishe kwenye TENANTS.";
+  }
 }
 
 // KUONYESHA TAARIFA ZOTE

@@ -31,11 +31,32 @@ public class TenantController {
       @NotBlank String landlordName, @NotBlank String landlordPhone, Long houseId, String houseName,
       @Min(1) int room, @Positive long rent, @Min(1) @Max(12) int paymentPeriodMonths,
       @NotNull LocalDate nextPaymentDate) {}
+    public record TenantUpdate(@NotBlank String name, @NotBlank String phone,
+      @NotBlank String landlordName, @NotBlank String landlordPhone, @NotNull Long houseId,
+      @Min(1) int room, @Positive long rent, @Min(1) @Max(12) int paymentPeriodMonths) {}
     public record HouseLinkRequest(@NotNull Long houseId) {}
     public record PaymentRequest(@NotNull @PastOrPresent LocalDate paidOn, @NotNull LocalDate expectedDueDate) {}
     public record PaymentDateRequest(@NotNull LocalDate nextPaymentDate) {}
 
     @GetMapping public List<Tenant> list() { return tenants.findAll(); }
+
+    @GetMapping("/{id}")
+    public Tenant detail(@PathVariable Long id) {
+        return tenants.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    public Tenant update(@PathVariable Long id, @Valid @RequestBody TenantUpdate request) {
+        House house = lockHouse(request.houseId(), null);
+        Tenant tenant = tenants.findForUpdate(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        checkRoom(house, request.room(), id);
+        tenant.updateDetails(request.name().trim(), request.phone().trim(), request.landlordName().trim(),
+            request.landlordPhone().trim(), house.getId(), house.getName(), request.room(),
+            request.rent(), request.paymentPeriodMonths());
+        return tenants.save(tenant);
+    }
 
     private House lockHouse(Long id, String name) {
         Long houseId = id != null ? id : houses.findByName(name == null ? "" : name)
