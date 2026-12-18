@@ -1,0 +1,9 @@
+tz/kodizanyumba/tenant/TenantController.class
+tz/kodizanyumba/sms/BeemProperties.class
+tz/kodizanyumba/tenant/Tenant.class
+tz/kodizanyumba/sms/BeemSmsService.class
+tz/kodizanyumba/KodiZaNyumbaApplication.class
+tz/kodizanyumba/tenant/TenantController$TenantRequest.class
+tz/kodizanyumba/tenant/TenantController$PaymentDateRequest.class
+tz/kodizanyumba/reminder/ReminderService.class
+tz/kodizanyumba/tenant/TenantRepository.class
