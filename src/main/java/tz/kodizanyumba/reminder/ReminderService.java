@@ -19,7 +19,7 @@ public class ReminderService {
        @org.springframework.beans.factory.annotation.Value("${app.reminders.zone:Africa/Dar_es_Salaam}") String zone){
         this.tenants=tenants; this.sms=sms; this.zone=ZoneId.of(zone);
     }
-    @Scheduled(cron="${app.reminders.cron:0 0 9 * * *}", zone="${app.reminders.zone:Africa/Dar_es_Salaam}")
+    @Scheduled(cron="${app.reminders.cron:0 30 16 * * *}", zone="${app.reminders.zone:Africa/Dar_es_Salaam}")
     public void sendDueReminders(){
         for(Tenant tenant:tenants.findByNextPaymentDate(LocalDate.now(zone).plusDays(2))){
             String message=String.format("Habari %s, kodi ya %s (chumba %d) ya TZS %s inalipwa tarehe %s. Tafadhali jiandae kufanya malipo. - Kodi za Nyumba",
