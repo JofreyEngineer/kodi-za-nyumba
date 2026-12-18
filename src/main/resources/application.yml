@@ -13,11 +13,11 @@ spring:
     open-in-view: false
 
 beem:
-  base-url: ${BEEM_BASE_URL:https://apisms.beem.africa/v1/send}
-  api-key: ${BEEM_API_KEY:}
-  secret-key: ${BEEM_SECRET_KEY:}
-  sender-name: ${BEEM_SENDER_NAME:}
-  enabled: ${BEEM_ENABLED:true}
+  base-url: https://apisms.beem.africa/v1/send
+  api-key: ${BEEM_API_KEY:046bead37f030a71}
+  secret-key: ${BEEM_SECRET_KEY:NTJiMGFmZDk4NGU3MmY1MWFlMmMzODQyYTBkMGUwNjllMjVkNjA5NGZjYzlhZWFjMjJhYzRkNDNlYTA2ZjhiYg==}
+  sender-name: ${BEEM_SENDER_NAME:ONESMO}
+  enabled: true
 
 app:
   reminders:
