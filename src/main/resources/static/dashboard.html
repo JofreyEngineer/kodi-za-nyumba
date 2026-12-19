@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - onesmo's property</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<style>
+:root {
+  --green:#08794f;
+  --dark:#073b2b;
+  --light:#e7f7ed;
+  --page:#f3f7f4;
+  --text:#183629;
+  --muted:#718078;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);font-family:Inter,Arial,sans-serif;color:var(--text)}
+button,input,select{font-family:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--dark);color:white;padding:25px 15px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;margin:0 8px 45px}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:#8ce8b5;color:var(--dark);display:grid;place-items:center;font-size:18px}
+.menu-title{font-size:10px;letter-spacing:1.5px;color:#a8cbb9;margin:0 12px 12px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:3px 0;border-radius:9px;color:#d7e9df;text-decoration:none;font-size:13px;font-weight:600}
+.nav-link i{font-size:19px}
+.nav-link:hover,.nav-link.active{background:#ffffff20;color:white}
+.nav-link.active{border-left:3px solid #55e3a0}
+.profile{margin-top:auto;border-top:1px solid #ffffff25;padding:20px 8px 0;display:flex;gap:10px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:#d8f8e7;color:var(--green);display:grid;place-items:center;font-weight:800}
+.profile strong{display:block;font-size:12px}
+.profile small{color:#b8d5c6;font-size:10px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px}
+.header{background:linear-gradient(110deg,#fff,#effaf3);padding:25px;border-radius:15px;border:1px solid #e0eee5;margin-bottom:24px}
+.header h1{margin:0 0 8px;font-size:25px;color:var(--dark)}
+.header p{margin:0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat{background:white;border:1px solid #e5eee8;border-radius:13px;padding:20px;box-shadow:0 5px 18px #153e2910}
+.stat-icon{height:43px;width:43px;border-radius:12px;background:var(--light);color:var(--green);display:grid;place-items:center;font-size:22px}
+.stat h2{font-size:28px;margin:15px 0 5px;color:var(--dark)}
+.stat p{font-size:11px;color:var(--muted);margin:0}
+.panel{background:white;border:1px solid #e4ede7;border-radius:14px;padding:22px;margin-bottom:22px;box-shadow:0 5px 18px #153e2908}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.panel-head h2{font-size:17px;margin:0;color:var(--dark)}
+.btn{border:0;background:var(--green);color:white;border-radius:8px;padding:11px 15px;font-weight:700;font-size:12px;cursor:pointer}
+.btn:hover{background:#065f3d}
+.btn i{font-size:15px;margin-right:5px}
+.house-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.house-card{padding:19px;border:1px solid #e2ece5;border-radius:12px;background:#fbfefc}
+.house-icon{width:60px;height:60px;background:linear-gradient(135deg,#e3f8eb,#bcefd0);color:var(--green);border-radius:15px;display:grid;place-items:center;margin-bottom:15px}
+.house-icon i{font-size:34px}
+.house-card h3{font-size:15px;margin:0 0 7px}
+.house-card .location{font-size:12px;color:var(--muted)}
+.house-card .room-info{font-size:12px;margin:17px 0 9px}
+.house-card .room-info strong{font-size:23px;color:var(--green)}
+.progress{height:8px;background:#e8f0ea;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#159568;border-radius:20px}
+.house-card .available{font-size:11px;color:var(--muted);margin-top:9px}
+.delete{border:0;background:#fff0ef;color:#bd3939;padding:8px 10px;border-radius:7px;font-size:11px;cursor:pointer;margin-top:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{background:#edf7f1;color:#28543e;text-align:left;font-size:10px;padding:13px;text-transform:uppercase}
+td{padding:14px 13px;border-bottom:1px solid #edf2ee;font-size:12px}
+.badge{display:inline-block;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:700}
+.good{background:#e2f8eb;color:#08794b}
+.warning{background:#fff4d9;color:#986500}
+.danger{background:#ffebeb;color:#bd3535}
+.remind{background:#eaf8ef;color:#08794f;border:1px solid #c8ead6;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:11px;font-weight:700}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.empty i{display:block;font-size:35px;color:var(--green);margin-bottom:10px}
+.modal{display:none;position:fixed;inset:0;background:#09291dbb;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-content{background:white;border-radius:15px;padding:25px;width:100%;max-width:470px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:19px;margin:0;color:var(--dark)}
+.close{border:0;background:#edf3ef;border-radius:8px;font-size:22px;cursor:pointer;width:32px;height:32px}
+label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #dce9e0;border-radius:8px;outline:none;font-size:13px}
+input:focus,select:focus{border-color:var(--green)}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.cancel{background:#edf3ef;color:#465d50;border:0;padding:11px 15px;border-radius:8px;cursor:pointer}
+.preview{display:none;background:#effaf3;padding:16px;border-radius:9px;margin-top:15px;font-size:12px;line-height:1.8}
+.preview.show{display:block}
+@media(max-width:900px){
+ .sidebar{width:200px}.main{margin-left:200px;width:calc(100% - 200px);padding:20px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .sidebar{width:65px;padding:20px 8px}
+ .logo{margin:0 0 35px;justify-content:center}
+ .logo span,.menu-title,.nav-link span,.profile div:not(.avatar){display:none}
+ .nav-link{justify-content:center;padding:13px 5px}
+ .profile{justify-content:center;padding:15px 0}
+ .main{margin-left:65px;width:calc(100% - 65px);padding:12px}
+ .header{padding:17px}.header h1{font-size:20px}
+ .stats{gap:9px}.stat{padding:13px}.stat h2{font-size:23px}
+ .stat p{font-size:10px}.panel{padding:14px}
+ .panel-head{align-items:flex-start;flex-wrap:wrap}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">OP</div>
+    <span>ONESMO'S PROPERTY</span>
+  </div>
+
+  <div class="menu-title">MENU</div>
+  <a href="#dashboard" class="nav-link active"><i class="ti ti-layout-dashboard"></i><span>DASHBOARD</span></a>
+  <a href="#houses" class="nav-link"><i class="ti ti-home"></i><span>HOUSES</span></a>
+  <a href="#tenants" class="nav-link"><i class="ti ti-users"></i><span>TENANTS</span></a>
+  <a href="#reminders" class="nav-link"><i class="ti ti-message"></i><span>REMINDERS</span></a>
+
+  <div class="profile">
+    <div class="avatar">OM</div>
+    <div><strong>ONESMO MOLLEL</strong><small>Msimamizi</small></div>
+  </div>
+</aside>
+
+<main class="main" id="dashboard">
+
+  <header class="header">
+    <h1>WELCOME TO ONESMO'S HOUSE'S</h1>
+    <p>Simamia nyumba, wapangaji na kodi zao kwa urahisi.</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-icon"><i class="ti ti-home"></i></div>
+      <h2 id="totalHouses">0</h2><p>Jumla ya Nyumba</p>
+    </div>
+    <div class="stat">
+      <div class="stat-icon"><i class="ti ti-door"></i></div>
+      <h2 id="totalRooms">0</h2><p>Jumla ya Vyumba</p>
+    </div>
+    <div class="stat">
+      <div class="stat-icon"><i class="ti ti-users"></i></div>
+      <h2 id="totalTenants">0</h2><p>Wapangaji</p>
+    </div>
+    <div class="stat">
+      <div class="stat-icon"><i class="ti ti-door-enter"></i></div>
+      <h2 id="availableRooms">0</h2><p>Vyumba Vilivyo Wazi</p>
+    </div>
+  </section>
+
+  <section class="panel" id="houses">
+    <div class="panel-head">
+      <h2>HOUSES</h2>
+      <button class="btn" onclick="openModal('houseModal')"><i class="ti ti-plus"></i> Ongeza Nyumba</button>
+    </div>
+    <div class="house-grid" id="houseGrid"></div>
+  </section>
+
+  <section class="panel" id="tenants">
+    <div class="panel-head">
+      <h2>TENANTS</h2>
+      <button class="btn" onclick="openTenantModal()"><i class="ti ti-plus"></i> Sajili Mpangaji</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Jina</th><th>Simu</th><th>Nyumba / Chumba</th>
+          <th>Kodi (TZS)</th><th>Tarehe ya Mwisho</th><th>Kitendo</th>
+        </tr></thead>
+        <tbody id="tenantsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="reminders">
+    <div class="panel-head"><h2>REMINDERS</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Mpangaji</th><th>Simu</th><th>Kodi</th>
+          <th>Tarehe ya Mwisho</th><th>Hali</th><th>Ujumbe</th>
+        </tr></thead>
+        <tbody id="remindersBody"></tbody>
+      </table>
+    </div>
+    <div class="preview" id="messagePreview"></div>
+  </section>
+</main>
+</div>
+
+<!-- FOMU YA KUONGEZA NYUMBA -->
+<div class="modal" id="houseModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2>ADD HOUSE</h2>
+      <button class="close" onclick="closeModal('houseModal')">&times;</button>
+    </div>
+    <form id="houseForm">
+      <label>Jina la Nyumba</label>
+      <input id="houseName" placeholder="Mfano: Nyumb ya msasani" required>
+
+      <label>Eneo la Nyumba</label>
+      <input id="houseLocation" placeholder="Mfano: Morombo, Arusha" required>
+
+      <label>Idadi ya Vyumba</label>
+      <input id="houseRooms" type="number" min="1" placeholder="Mfano: 10" required>
+
+      <div class="form-actions">
+        <button type="button" class="cancel" onclick="closeModal('houseModal')">Ghairi</button>
+        <button class="btn" type="submit">Hifadhi Nyumba</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FOMU YA KUSAJILI MPANGAJI -->
+<div class="modal" id="tenantModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h2>Sajili Mpangaji</h2>
+      <button class="close" onclick="closeModal('tenantModal')">&times;</button>
+    </div>
+    <form id="tenantForm">
+      <label>Jina Kamili</label>
+      <input id="tenantName" placeholder="Jina la mpangaji" required>
+
+      <label>Namba ya Simu</label>
+      <input id="tenantPhone" type="tel" placeholder="2557XXXXXXXX" required>
+
+      <label>Jina la Mwenye Nyumba</label>
+      <input id="landlordName" placeholder="Jina la mwenye nyumba" required>
+
+      <label>Namba ya Simu ya Mwenye Nyumba</label>
+      <input id="landlordPhone" type="tel" placeholder="2557XXXXXXXX" required>
+
+      <label>Chagua Nyumba</label>
+      <select id="tenantHouse" required></select>
+
+      <label>Namba ya Chumba</label>
+      <input id="tenantRoom" type="number" min="1" required>
+
+      <label>Kodi ya Miezi Mitatu (TZS)</label>
+      <input id="tenantRent" type="number" min="1" placeholder="Mfano: 300000" required>
+
+      <label>Malipo hufanyika kila baada ya miezi</label>
+      <input id="paymentPeriodMonths" type="number" min="1" max="12" value="3" required>
+
+      <label>Tarehe ya Kuanza Kupanga</label>
+      <input id="tenantStart" type="date" required>
+
+      <div class="form-actions">
+        <button type="button" class="cancel" onclick="closeModal('tenantModal')">Ghairi</button>
+        <button class="btn" type="submit">Sajili Mpangaji</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Nyumba zinabaki kwenye kivinjari; wapangaji wanahifadhiwa na backend.
+// Override this value with the deployed backend URL before publishing the dashboard.
+const API_BASE = (window.KODI_API_BASE || "http://localhost:8080") + "/api";
+let houses = JSON.parse(localStorage.getItem("mollelHouses")) || [];
+let tenants = [];
+
+function toTenantView(t){
+  return {...t, houseId: t.houseId || null, endDate: t.nextPaymentDate || t.endDate};
+}
+
+async function apiRequest(path, options={}){
+  const response=await fetch(API_BASE+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+  if(!response.ok){
+    const body=await response.text();
+    throw new Error(body || `HTTP ${response.status}`);
+  }
+  return response.status===204 ? null : response.json();
+}
+
+async function loadTenants(){
+  try {
+    tenants=(await apiRequest("/tenants")).map(toTenantView);
+    renderAll();
+  } catch(error) {
+    document.getElementById("remindersBody").innerHTML='<tr><td colspan="6" class="empty">Backend haipatikani. Washa Spring Boot kwenye port 8080 kisha refresh ukurasa.</td></tr>';
+  }
+}
+
+function saveData(){
+  localStorage.setItem("mollelHouses",JSON.stringify(houses));
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove("show");
+}
+
+function openTenantModal(){
+  updateHouseOptions();
+  if(houses.length===0){
+    alert("Tafadhali ongeza nyumba kwanza.");
+    return;
+  }
+  openModal("tenantModal");
+}
+
+// KUONGEZA NYUMBA
+document.getElementById("houseForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const house={
+    id:Date.now(),
+    name:document.getElementById("houseName").value.trim(),
+    location:document.getElementById("houseLocation").value.trim(),
+    rooms:Number(document.getElementById("houseRooms").value)
+  };
+
+  houses.push(house);
+  saveData();
+  renderAll();
+  this.reset();
+  closeModal("houseModal");
+  alert("Nyumba imeongezwa kikamilifu.");
+});
+
+// KUJAZA ORODHA YA NYUMBA KWENYE FOMU
+function updateHouseOptions(){
+  const select=document.getElementById("tenantHouse");
+  select.innerHTML='<option value="">-- Chagua Nyumba --</option>';
+
+  houses.forEach(house=>{
+    const occupied=tenants.filter(t=>t.houseId===house.id).length;
+    if(occupied<house.rooms){
+      const option=document.createElement("option");
+      option.value=house.id;
+      option.textContent=house.name+" - Vyumba wazi: "+(house.rooms-occupied);
+      select.appendChild(option);
+    }
+  });
+}
+
+// KUONGEZA MIEZI MITATU
+function addThreeMonths(dateString){
+  const date=new Date(dateString+"T12:00:00");
+  const day=date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth()+3);
+  const lastDay=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+  date.setDate(Math.min(day,lastDay));
+
+  return date.getFullYear()+"-"+
+    String(date.getMonth()+1).padStart(2,"0")+"-"+
+    String(date.getDate()).padStart(2,"0");
+}
+
+// KUSAJILI MPANGAJI
+document.getElementById("tenantForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const houseId=Number(document.getElementById("tenantHouse").value);
+  const house=houses.find(h=>h.id===houseId);
+  const room=Number(document.getElementById("tenantRoom").value);
+  const start=document.getElementById("tenantStart").value;
+
+  if(!house){alert("Chagua nyumba.");return;}
+  if(room<1 || room>house.rooms){alert("Namba ya chumba si sahihi.");return;}
+
+  const occupied=tenants.some(t=>t.houseId===houseId && t.room===room);
+  if(occupied){alert("Chumba hiki tayari kina mpangaji.");return;}
+
+  const tenant={
+    name:document.getElementById("tenantName").value.trim(),
+    phone:document.getElementById("tenantPhone").value.trim(),
+    landlordName:document.getElementById("landlordName").value.trim(),
+    landlordPhone:document.getElementById("landlordPhone").value.trim(),
+    houseName:house.name,
+    room:room,
+    rent:Number(document.getElementById("tenantRent").value),
+    paymentPeriodMonths:Number(document.getElementById("paymentPeriodMonths").value),
+    nextPaymentDate:addThreeMonths(start)
+  };
+
+  if(!tenant.name || !tenant.phone || tenant.rent<=0){
+    alert("Jaza taarifa zote kwa usahihi.");
+    return;
+  }
+  try {
+    const saved=await apiRequest("/tenants",{method:"POST",body:JSON.stringify(tenant)});
+    tenants.push(toTenantView(saved));
+    renderAll();
+    this.reset();
+    closeModal("tenantModal");
+    alert("Mpangaji amesajiliwa kwenye mfumo.");
+  } catch(error) {
+    alert("Imeshindikana kuhifadhi mpangaji. Hakikisha backend inaendelea na ujaribu tena.");
+  }
+});
+
+// MUUNDO WA TAREHE
+function formatDate(date){
+  return new Date(date+"T12:00:00").toLocaleDateString("sw-TZ",{
+    day:"2-digit",month:"short",year:"numeric"
+  });
+}
+
+// MUUNDO WA FEDHA
+function money(amount){
+  return "TZS "+Number(amount).toLocaleString("en-US");
+}
+
+// KUONYESHA NYUMBA PAMOJA NA ICON YAKE
+function renderHouses(){
+  const grid=document.getElementById("houseGrid");
+  grid.innerHTML="";
+
+  if(houses.length===0){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="ti ti-home"></i>Bado hujaongeza nyumba.</div>';
+    return;
+  }
+
+  houses.forEach(house=>{
+    const occupied=tenants.filter(t=>t.houseId===house.id).length;
+    const available=house.rooms-occupied;
+    const percent=(occupied/house.rooms)*100;
+
+    const card=document.createElement("div");
+    card.className="house-card";
+
+    const icon=document.createElement("div");
+    icon.className="house-icon";
+    icon.innerHTML='<i class="ti ti-home-2"></i>';
+
+    const title=document.createElement("h3");
+    title.textContent=house.name;
+
+    const location=document.createElement("div");
+    location.className="location";
+    location.textContent=house.location;
+
+    const info=document.createElement("div");
+    info.className="room-info";
+    info.innerHTML="<strong>"+house.rooms+"</strong> jumla ya vyumba";
+
+    const progress=document.createElement("div");
+    progress.className="progress";
+    const fill=document.createElement("div");
+    fill.style.width=percent+"%";
+    progress.appendChild(fill);
+
+    const availableText=document.createElement("div");
+    availableText.className="available";
+    availableText.textContent=occupied+" vimepangwa; "+available+" vipo wazi";
+
+    const deleteButton=document.createElement("button");
+    deleteButton.className="delete";
+    deleteButton.textContent="Futa Nyumba";
+    deleteButton.onclick=()=>deleteHouse(house.id);
+
+    card.append(icon,title,location,info,progress,availableText,deleteButton);
+    grid.appendChild(card);
+  });
+}
+
+// KUONYESHA WAPANGAJI
+function renderTenants(){
+  const body=document.getElementById("tenantsBody");
+  body.innerHTML="";
+
+  if(tenants.length===0){
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna wapangaji waliosajiliwa.</td></tr>';
+    return;
+  }
+
+  tenants.forEach(t=>{
+    const row=document.createElement("tr");
+
+    [t.name,t.phone,t.houseName+" - Chumba "+t.room,money(t.rent),formatDate(t.endDate)].forEach(value=>{
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      row.appendChild(cell);
+    });
+
+    const action=document.createElement("td");
+    const paidButton=document.createElement("button");
+    paidButton.className="remind";
+    paidButton.textContent="Rekodi malipo";
+    paidButton.onclick=()=>markPaymentReceived(t);
+    action.appendChild(paidButton);
+    const button=document.createElement("button");
+    button.className="delete";
+    button.textContent="Futa";
+    button.onclick=()=>deleteTenant(t.id);
+    action.appendChild(button);
+    row.appendChild(action);
+
+    body.appendChild(row);
+  });
+}
+
+// VIKUMBUSHO VYA KODI
+function renderReminders(){
+  const body=document.getElementById("remindersBody");
+  body.innerHTML="";
+
+  if(tenants.length===0){
+    body.innerHTML='<tr><td colspan="6" class="empty">Hakuna vikumbusho kwa sasa.</td></tr>';
+    return;
+  }
+
+  const today=new Date();
+  today.setHours(0,0,0,0);
+
+  tenants.forEach(t=>{
+    const due=new Date(t.endDate+"T12:00:00");
+    const days=Math.ceil((due-today)/(1000*60*60*24));
+
+    let status="Bado muda upo";
+    let style="good";
+
+    if(days<0){status="Imeisha";style="danger";}
+    else if(days<=7){status="Inakaribia";style="warning";}
+
+    const row=document.createElement("tr");
+
+    [t.name,t.phone,money(t.rent),formatDate(t.endDate)].forEach(value=>{
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      row.appendChild(cell);
+    });
+
+    const statusCell=document.createElement("td");
+    const badge=document.createElement("span");
+    badge.className="badge "+style;
+    badge.textContent=status;
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
+    const action=document.createElement("td");
+    const button=document.createElement("span");
+    button.className="badge good";
+    button.textContent="SMS za moja kwa moja";
+    action.appendChild(button);
+    row.appendChild(action);
+
+    body.appendChild(row);
+  });
+}
+
+// UJUMBE WA KUMKUMBUSHA MPANGAJI
+function sendReminder(t){
+  const message="Habari "+t.name+
+    ", tunakukumbusha kuwa muda wa kodi yako ya nyumba "+t.houseName+
+    ", chumba "+t.room+" umefikia mwisho. Tafadhali lipa kodi ya "+
+    money(t.rent)+". Tarehe ya mwisho: "+formatDate(t.endDate)+
+    ". Asante - BY ONESMO.";
+
+  const preview=document.getElementById("messagePreview");
+  preview.innerHTML="";
+
+  const heading=document.createElement("strong");
+  heading.textContent="Ujumbe kwa "+t.name;
+
+  const paragraph=document.createElement("p");
+  paragraph.textContent=message;
+
+  const link=document.createElement("span");
+  link.textContent="SMS hutumwa kiotomatiki siku 2 kabla ya tarehe ya malipo.";
+
+  preview.append(heading,paragraph,link);
+  preview.classList.add("show");
+}
+
+// KUFUTA NYUMBA
+function deleteHouse(id){
+  if(tenants.some(t=>t.houseId===id)){
+    alert("Nyumba hii ina mpangaji. Mtoe mpangaji kwanza.");
+    return;
+  }
+
+  if(!confirm("Una uhakika unataka kufuta nyumba?"))return;
+
+  houses=houses.filter(h=>h.id!==id);
+  saveData();
+  renderAll();
+}
+
+// KUFUTA MPANGAJI
+async function deleteTenant(id){
+  if(!confirm("Una uhakika unataka kufuta mpangaji?"))return;
+
+  try {
+    await apiRequest("/tenants/"+id,{method:"DELETE"});
+    tenants=tenants.filter(t=>t.id!==id);
+    renderAll();
+  } catch(error) { alert("Imeshindikana kumfuta mpangaji kutoka backend."); }
+}
+
+async function markPaymentReceived(tenant){
+  try {
+    const updated=await apiRequest("/tenants/"+tenant.id+"/payment-received",{method:"POST"});
+    tenants=tenants.map(t=>t.id===tenant.id?toTenantView(updated):t);
+    renderAll();
+    alert("Malipo yamewekwa. Tarehe inayofuata: "+formatDate(updated.nextPaymentDate));
+  } catch(error) { alert("Imeshindikana kusasisha tarehe ya malipo."); }
+}
+
+// TAKWIMU ZA DASHBOARD
+function updateStats(){
+  const rooms=houses.reduce((sum,h)=>sum+h.rooms,0);
+
+  document.getElementById("totalHouses").textContent=houses.length;
+  document.getElementById("totalRooms").textContent=rooms;
+  document.getElementById("totalTenants").textContent=tenants.length;
+  document.getElementById("availableRooms").textContent=rooms-tenants.length;
+}
+
+// KUONYESHA TAARIFA ZOTE
+function renderAll(){
+  renderHouses();
+  renderTenants();
+  renderReminders();
+  updateStats();
+}
+
+// MENU
+document.querySelectorAll(".nav-link").forEach(link=>{
+  link.addEventListener("click",function(){
+    document.querySelectorAll(".nav-link").forEach(item=>item.classList.remove("active"));
+    this.classList.add("active");
+  });
+});
+
+// KUANZA MFUMO
+renderAll();
+loadTenants();
+</script>
+</body>
+</html>
