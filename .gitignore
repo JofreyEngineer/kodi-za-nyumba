@@ -1,2 +1,16 @@
 node_modules/
 .DS_Store
+
+# Maven build output
+target/
+*.class
+
+# IDE files
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Node dependencies
+node_modules/

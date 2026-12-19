@@ -1,24 +1,25 @@
 server:
   port: ${PORT:8080}
+
 spring:
   datasource:
-    url: jdbc:h2:file:./data/kodi-za-nyumba;MODE=PostgreSQL;AUTO_SERVER=TRUE
-    username: sa
-    password:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/kodi_za_nyumba}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:12345}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
     open-in-view: false
-  h2:
-    console:
-      enabled: false
+
 beem:
-  base-url: ${BEEM_BASE_URL:https://apisms.beem.africa/v1/send}
-  api-key: ${BEEM_API_KEY:}
-  secret-key: ${BEEM_SECRET_KEY:}
-  sender-name: ${BEEM_SENDER_NAME:}
-  enabled: ${BEEM_ENABLED:true}
+  base-url: https://apisms.beem.africa/v1/send
+  api-key: ${BEEM_API_KEY:046bead37f030a71}
+  secret-key: ${BEEM_SECRET_KEY:NTJiMGFmZDk4NGU3MmY1MWFlMmMzODQyYTBkMGUwNjllMjVkNjA5NGZjYzlhZWFjMjJhYzRkNDNlYTA2ZjhiYg==}
+  sender-name: ${BEEM_SENDER_NAME:ONESMO}
+  enabled: true
+
 app:
   reminders:
-    cron: ${REMINDER_CRON:0 0 9 * * *}
+    cron: ${REMINDER_CRON:0 30 16 * * *}
     zone: ${REMINDER_ZONE:Africa/Dar_es_Salaam}
