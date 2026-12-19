@@ -18,7 +18,7 @@ The current broad CORS setting is suitable for early testing only; before produc
 
 ## Requirements
 
-- Java 17+
+- Java 25+
 - Maven 3.9+
 - Beem SMS API credentials and an approved sender name
 
